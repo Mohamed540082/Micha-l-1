@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix صوت الدارجة — استوديو التحويل الصوتي",
+  "description": "استوديو تحويل النص إلى صوت بالدارجة المغربية واللهجات العربية واللغات العالمية بأصوات AI منظمة حسب الجهات والبلدان.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

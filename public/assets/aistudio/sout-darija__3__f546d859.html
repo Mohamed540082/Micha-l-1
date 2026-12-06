@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صوت الدارجة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f8; --card:#ffffff; --ink:#0e2238; --muted:#5b7089; --line:#d6e0ec;
+  --blue:#1f4e8c; --blue-d:#173b6b; --saffron:#e8a33d; --saffron-d:#c9861f; --err:#b3261e;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0b1624; --card:#122338; --ink:#e8f0fa; --muted:#93a8c2; --line:#24405f; --blue:#5b94e0; --blue-d:#7aa9ea; --err:#ff8a80; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',Tahoma,system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 18px}
+h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.2px}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:16px;font-weight:800}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--saffron);border-color:var(--saffron);color:#2a1a00;font-weight:800;padding:10px 22px}
+.btn.primary:hover:not(:disabled){background:var(--saffron-d);border-color:var(--saffron-d)}
+textarea{width:100%;min-height:170px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:17px;line-height:1.9}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.count{font-size:12px;color:var(--muted)}
+.bar{height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar span{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.preset{text-align:right;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.preset b{font-size:15px}
+.preset span{font-size:12px;color:var(--muted)}
+.preset[aria-pressed="true"]{border:2px solid var(--blue);background:var(--card);padding:9px 11px}
+.preset:hover{border-color:var(--blue)}
+select,input[type=text],input[type=password]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 14px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.msg{margin-top:10px;font-size:14px;color:var(--err);min-height:1.2em}
+.msg.ok{color:var(--blue)}
+details.card summary{cursor:pointer;font-weight:800;font-size:16px}
+details .hint{font-size:13px;color:var(--muted);margin:8px 0}
+.status{font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--err);margin-inline-start:6px}
+.dot.on{background:#2e9e5b}
+a.btn{text-decoration:none;display:inline-block;color:inherit}
+.tabs{display:grid;gap:10px}
+.region{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center}
+@media(max-width:640px){.region{grid-template-columns:1fr;gap:4px}}
+.rlabel{font-size:13px;font-weight:800;color:var(--muted)}
+.rtabs{display:flex;gap:6px;flex-wrap:wrap}
+.grp{margin-bottom:12px}
+.gh{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--blue);border-inline-start:4px solid var(--saffron);padding-inline-start:8px}
+.chosen{font-weight:800;margin-bottom:10px;font-size:15px}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:7px 12px;font-weight:600;font-size:14px}
+.tab img{width:24px;height:auto;border-radius:3px;display:block}
+.tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.preset{position:relative;cursor:pointer}
+.preset .try{position:absolute;top:8px;left:8px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--ink)}
+.preset .try:hover{border-color:var(--saffron);background:var(--saffron);color:#2a1a00}
+.preset .g{font-size:12px;color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>صوت الدارجة<small>حوّل نص بالدارجة المغربية لصوت AI</small></h1>
+    <span class="status" id="modeStatus"></span>
+  </header>
+
+  <details class="card" id="keyBox">
+    <summary>إعدادات المفتاح (Azure Speech)</summary>
+    <p class="hint">باش تخدم الأصوات المغربية خاصك مفتاح مجاني من Azure: portal.azure.com ← Create resource ← Speech service ← Keys and Endpoint. المفتاح كيتحفظ غير فمتصفحك، وما كيتصيفطش لأي سيرفر آخر غير Azure.</p>
+    <div class="grid2">
+      <div><label for="key">Key</label><input id="key" type="password" autocomplete="off" placeholder="الصق المفتاح هنا"></div>
+      <div><label for="region">Region</label><input id="region" type="text" value="westeurope" placeholder="westeurope"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="saveKey" type="button">حفظ المفتاح</button>
+      <button class="btn" id="clearKey" type="button">مسح المفتاح</button>
+    </div>
+    <div class="msg" id="keyMsg" role="status"></div>
+  </details>
+
+  <section class="card">
+    <div class="row between" style="margin-bottom:8px">
+      <h2 style="margin:0">النص</h2>
+      <div class="row">
+        <button class="btn" id="sample" type="button">جرّب مثال</button>
+        <button class="btn" id="clear" type="button">مسح</button>
+      </div>
+    </div>
+    <textarea id="text" maxlength="5000" lang="ary" placeholder="مثال: سلام، كيداير؟ اليوم بغيت نشارك معاكم واحد الفكرة زوينة..." spellcheck="false"></textarea>
+    <div class="row between" style="margin-top:6px">
+      <span class="count">نصيحة: الفاصلة والنقطة كيعطيو وقفات طبيعية.</span>
+      <span class="count" id="count">0 / 5000</span>
+    </div>
+  </section>
+
+  <section class="card" id="serverPanel">
+    <h2>1. اختار البلد</h2>
+    <div class="tabs" id="tabs" role="tablist" aria-label="البلدان"></div>
+    <h2 id="voicesTitle" style="margin-top:16px">2. اختار الصوت</h2>
+    <p class="count" id="hint" hidden style="margin:0 0 8px"></p>
+    <div id="presets"></div>
+    <div class="grid2" style="margin-top:10px">
+      <div>
+        <label>طريقة الإلقاء</label>
+        <div class="chips" id="tones" role="group" aria-label="طريقة الإلقاء"></div>
+      </div>
+      <div>
+        <label for="speed">السرعة <span id="speedVal">1.0×</span></label>
+        <input id="speed" type="range" min="0.6" max="1.5" step="0.1" value="1">
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="devicePanel" hidden>
+    <h2>صوت الجهاز (بلا مفتاح)</h2>
+    <p class="hint" style="font-size:13px;color:var(--muted);margin:0 0 6px">كيستعمل أصوات المتصفح. ما كاينش فيها صوت مغربي مضمون. حط مفتاح Azure باش تحصل على الأصوات المغربية.</p>
+    <select id="deviceVoice"></select>
+  </section>
+
+  <section class="card">
+    <div class="chosen" id="chosen"></div>
+    <div class="row">
+      <button class="btn primary" id="play" type="button">شغّل</button>
+      <button class="btn" id="pause" type="button" disabled>إيقاف مؤقت</button>
+      <button class="btn" id="stop" type="button" disabled>إيقاف</button>
+      <a class="btn" id="download" download="sout-darija.mp3" hidden>تحميل MP3</a>
+    </div>
+    <div class="bar" role="progressbar" aria-label="تقدم الصوت" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="prog"></span></div>
+    <div class="msg" id="msg" role="status"></div>
+    <audio id="player" controls style="width:100%;margin-top:8px" hidden></audio>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  // [voiceId, arabicName, gender] per country. Each country = 2 real neural voices.
+  var COUNTRIES = [
+    {id:'ma',name:'المغرب',flag:'🇲🇦',base:[['ar-MA-JamalNeural','جمال','رجل'],['ar-MA-MounaNeural','منى','امرأة']]},
+    {id:'dz',name:'الجزائر',flag:'🇩🇿',base:[['ar-DZ-IsmaelNeural','إسماعيل','رجل'],['ar-DZ-AminaNeural','أمينة','امرأة']]},
+    {id:'tn',name:'تونس',flag:'🇹🇳',base:[['ar-TN-HediNeural','هادي','رجل'],['ar-TN-ReemNeural','ريم','امرأة']]},
+    {id:'ly',name:'ليبيا',flag:'🇱🇾',base:[['ar-LY-OmarNeural','عمر','رجل'],['ar-LY-ImanNeural','إيمان','امرأة']]},
+    {id:'eg',name:'مصر',flag:'🇪🇬',base:[['ar-EG-ShakirNeural','شاكر','رجل'],['ar-EG-SalmaNeural','سلمى','امرأة']]},
+    {id:'sa',name:'السعودية',flag:'🇸🇦',base:[['ar-SA-HamedNeural','حامد','رجل'],['ar-SA-ZariyahNeural','زارية','امرأة']]},
+    {id:'ae',name:'الإمارات',flag:'🇦🇪',base:[['ar-AE-HamdanNeural','حمدان','رجل'],['ar-AE-FatimaNeural','فاطمة','امرأة']]},
+    {id:'kw',name:'الكويت',flag:'🇰🇼',base:[['ar-KW-FahedNeural','فهد','رجل'],['ar-KW-NouraNeural','نورة','امرأة']]},
+    {id:'qa',name:'قطر',flag:'🇶🇦',base:[['ar-QA-MoazNeural','معاذ','رجل'],['ar-QA-AmalNeural','أمل','امرأة']]},
+    {id:'om',name:'عُمان',flag:'🇴🇲',base:[['ar-OM-AbdullahNeural','عبدالله','رجل'],['ar-OM-AyshaNeural','عائشة','امرأة']]},
+    {id:'jo',name:'الأردن',flag:'🇯🇴',base:[['ar-JO-TaimNeural','تيم','رجل'],['ar-JO-SanaNeural','سناء','امرأة']]},
+    {id:'lb',name:'لبنان',flag:'🇱🇧',base:[['ar-LB-RamiNeural','رامي','رجل'],['ar-LB-LaylaNeural','ليلى','امرأة']]},
+    {id:'sy',name:'سوريا',flag:'🇸🇾',base:[['ar-SY-LaithNeural','ليث','رجل'],['ar-SY-AmanyNeural','أماني','امرأة']]},
+    {id:'iq',name:'العراق',flag:'🇮🇶',base:[['ar-IQ-BasselNeural','باسل','رجل'],['ar-IQ-RanaNeural','رنا','امرأة']]},
+    {id:'ye',name:'اليمن',flag:'🇾🇪',base:[['ar-YE-SalehNeural','صالح','رجل'],['ar-YE-MaryamNeural','مريم','امرأة']]},
+    {id:'bh',name:'البحرين',flag:'🇧🇭',base:[['ar-BH-AliNeural','علي','رجل'],['ar-BH-LailaNeural','ليلى','امرأة']]},
+    {id:'fr',name:'فرنسا',flag:'🇫🇷',hint:'كتب النص بالفرنسية باش يتنطق مزيان.',base:[['fr-FR-HenriNeural','هنري','رجل'],['fr-FR-DeniseNeural','دونيز','امرأة'],['fr-FR-RemyMultilingualNeural','ريمي (متعدد اللغات)','رجل'],['fr-FR-VivienneMultilingualNeural','فيفيان (متعددة اللغات)','امرأة']]},
+    {id:'ca',name:'كندا (فرنسية)',flag:'🇨🇦',hint:'كتب النص بالفرنسية باش يتنطق مزيان.',base:[['fr-CA-JeanNeural','جان','رجل'],['fr-CA-SylvieNeural','سيلفي','امرأة']]},
+    {id:'gb',name:'بريطانيا',flag:'🇬🇧',hint:'كتب النص بالإنجليزية باش يتنطق مزيان.',base:[['en-GB-RyanNeural','رايان','رجل'],['en-GB-SoniaNeural','سونيا','امرأة']]},
+    {id:'us',name:'أمريكا',flag:'🇺🇸',hint:'كتب النص بالإنجليزية باش يتنطق مزيان.',base:[['en-US-AndrewMultilingualNeural','أندرو (متعدد اللغات)','رجل'],['en-US-AvaMultilingualNeural','آفا (متعددة اللغات)','امرأة'],['en-US-GuyNeural','غاي','رجل'],['en-US-JennyNeural','جيني','امرأة']]},
+    {id:'au',name:'أستراليا',flag:'🇦🇺',hint:'كتب النص بالإنجليزية باش يتنطق مزيان.',base:[['en-AU-WilliamNeural','ويليام','رجل'],['en-AU-NatashaNeural','ناتاشا','امرأة']]}
+  ];
+  var J='ar-MA-JamalNeural', M='ar-MA-MounaNeural';
+  // Moroccan edited voices: [id, name, description, voice, pitch%, rate%, volume%]
+  var MA_EDITED = [
+    ['m-deep','الجهوري العميق','نبرة غليظة للإعلانات والتقديم',J,-14,-6,10],
+    ['m-story','الحكواتي','إيقاع بطيء ودافي للحكايات',J,-8,-14,0],
+    ['m-news','المذيع الرسمي','إلقاء واضح وقوي للأخبار',J,-4,4,8],
+    ['m-elder','الشيخ الرزين','صوت عميق وبطيء ورزين',J,-18,-16,0],
+    ['m-drama','الراوي الدرامي','نبرة قوية للقصص والتشويق',J,-10,-8,12],
+    ['m-young','الشاب','صوت شبابي خفيف وسريع',J,8,10,0],
+    ['m-boy','الطفل','صوت رفيع بحال الصغار',J,24,8,0],
+    ['m-calm','منى الهادئة','نبرة ناعمة للشرح والتعليم',M,-3,-8,0],
+    ['m-lively','منى الحيوية','إيقاع سريع ونشيط للريلز',M,6,12,0],
+    ['m-ad','الإعلانية','نبرة مشرقة للإشهار',M,3,6,8],
+    ['m-grand','الجدّة الحكّاءة','صوت دافي وبطيء للحكايات',M,-10,-14,0],
+    ['m-girl','الطفلة','صوت رفيع بحال الصغار',M,22,6,0]
+  ];
+  var DEM = {ma:['المغربي','المغربية'],dz:['الجزائري','الجزائرية'],tn:['التونسي','التونسية'],ly:['الليبي','الليبية'],eg:['المصري','المصرية'],
+    sa:['السعودي','السعودية'],ae:['الإماراتي','الإماراتية'],kw:['الكويتي','الكويتية'],qa:['القطري','القطرية'],om:['العماني','العمانية'],
+    jo:['الأردني','الأردنية'],lb:['اللبناني','اللبنانية'],sy:['السوري','السورية'],iq:['العراقي','العراقية'],ye:['اليمني','اليمنية'],bh:['البحريني','البحرينية'],
+    fr:['الفرنسي','الفرنسية'],ca:['الكندي','الكندية'],gb:['البريطاني','البريطانية'],us:['الأمريكي','الأمريكية'],au:['الأسترالي','الأسترالية']};
+  var REGIONS = [
+    ['المغرب العربي',['ma','dz','tn','ly']],
+    ['مصر والشام والعراق',['eg','jo','lb','sy','iq']],
+    ['الخليج واليمن',['sa','ae','kw','qa','om','bh','ye']],
+    ['الفرنسية',['fr','ca']],
+    ['الإنجليزية',['gb','us','au']]
+  ];
+  // returns [{title, voices:[...]}]
+  function groupsFor(c){
+    var dem=DEM[c.id], base={}, groups=[];
+    c.base.forEach(function(v){
+      var male=v[2]==='رجل', parts=v[1].split(' ('), extra=parts[1]?' · '+parts[1].replace(')',''):'';
+      var item={id:v[0],name:parts[0]+' '+dem[male?0:1],desc:(male?'رجل':'امرأة')+' · صوت أصلي'+extra,voice:v[0],pitch:0,rate:0,vol:0,male:male};
+      base[male?'m':'f']=base[male?'m':'f']||[]; base[male?'m':'f'].push(item);
+    });
+    if(c.id==='ma'){
+      groups.push({title:'الأصوات الأصلية',voices:[].concat(base.m,base.f)});
+      var gm=[],gf=[],gk=[];
+      MA_EDITED.forEach(function(e){
+        var item={id:e[0],name:e[1],desc:'صوت معدّل · '+e[2],voice:e[3],pitch:e[4],rate:e[5],vol:e[6]};
+        (e[0]==='m-boy'||e[0]==='m-girl'?gk:e[3]===J?gm:gf).push(item);
+      });
+      groups.push({title:'رجال — أصوات معدّلة',voices:gm},{title:'نساء — أصوات معدّلة',voices:gf},{title:'أطفال — أصوات معدّلة',voices:gk});
+    } else {
+      if(base.m) groups.push({title:'أصوات رجال',voices:base.m});
+      if(base.f) groups.push({title:'أصوات نساء',voices:base.f});
+    }
+    return groups;
+  }
+  function voicesFor(c){ return groupsFor(c).reduce(function(a,g){ return a.concat(g.voices); },[]); }
+  var TONES = [['none','عادي',0,0],['warm','هادئ',-3,-6],['bright','حيوي',6,6],['story','حكواتي',-4,-12]];
+  var SAMPLE = 'سلام! هادي تجربة بسيطة ديال تحويل النص للدارجة. كتب شي جملة ديالك، اختار الصوت، ومن بعد سمع المعاينة.';
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { country:'ma', sel:'ar-MA-JamalNeural', tone:'none', speed:1, url:null, busy:false, ctrl:null, devId:0, mode:'idle' };
+  var player = $('player');
+
+  function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){ return null; } }
+  function hasKey(){ return !!($('key').value.trim() && $('region').value.trim()); }
+  function msg(t, ok){ var m=$('msg'); m.textContent=t||''; m.className='msg'+(ok?' ok':''); }
+
+  // ---- render ----
+  function flagImg(c){
+    var img=document.createElement('img'); img.alt=c.flag; img.src='https://flagcdn.com/w40/'+(c.id==='ma'?'ma':c.id)+'.png';
+    img.onerror=function(){ var sp=document.createElement('span'); sp.textContent=c.flag; sp.style.fontSize='20px'; if(img.parentNode) img.parentNode.replaceChild(sp,img); };
+    return img;
+  }
+  function currentCountry(){ return COUNTRIES.filter(function(c){return c.id===state.country;})[0]; }
+  function currentVoice(){
+    var all=voicesFor(currentCountry());
+    return all.filter(function(v){return v.id===state.sel;})[0] || all[0];
+  }
+  function renderTabs(){
+    var box=$('tabs'); box.innerHTML='';
+    REGIONS.forEach(function(r){
+      var row=document.createElement('div'); row.className='region';
+      var lab=document.createElement('div'); lab.className='rlabel'; lab.textContent=r[0]; row.appendChild(lab);
+      var wrap=document.createElement('div'); wrap.className='rtabs';
+      r[1].forEach(function(id){
+        var c=COUNTRIES.filter(function(x){return x.id===id;})[0];
+        var b=document.createElement('button'); b.type='button'; b.className='tab'; b.setAttribute('role','tab');
+        b.setAttribute('aria-selected',String(c.id===state.country));
+        b.appendChild(flagImg(c)); var t=document.createElement('span'); t.textContent=c.name; b.appendChild(t);
+        b.onclick=function(){ state.country=c.id; state.sel=voicesFor(c)[0].id; renderTabs(); renderPresets(); };
+        wrap.appendChild(b);
+      });
+      row.appendChild(wrap); box.appendChild(row);
+    });
+  }
+  function renderPresets(){
+    var c=currentCountry(), groups=groupsFor(c), box=$('presets'); box.innerHTML='';
+    var total=voicesFor(c).length;
+    $('voicesTitle').textContent = c.flag+' أصوات '+c.name+' ('+total+')';
+    var h=$('hint'); h.textContent=c.hint||''; h.hidden=!c.hint;
+    groups.forEach(function(g){
+      if(!g.voices.length) return;
+      var sec=document.createElement('div'); sec.className='grp';
+      var gh=document.createElement('h3'); gh.className='gh'; gh.textContent=g.title; sec.appendChild(gh);
+      var grid=document.createElement('div'); grid.className='presets';
+      g.voices.forEach(function(v){
+        var b=document.createElement('div'); b.className='preset'; b.tabIndex=0; b.setAttribute('role','button');
+        b.setAttribute('aria-pressed',String(state.sel===v.id));
+        var n=document.createElement('b'); n.textContent=v.name;
+        var d=document.createElement('span'); d.textContent=v.desc;
+        var tr=document.createElement('button'); tr.type='button'; tr.className='try'; tr.textContent='▶ جرّب'; tr.setAttribute('aria-label','جرّب '+v.name);
+        tr.onclick=function(e){ e.stopPropagation(); state.sel=v.id; renderPresets(); $('text').value.trim()?$('play').click():previewSample(); };
+        b.appendChild(n); b.appendChild(d); b.appendChild(tr);
+        var pick=function(){ state.sel=v.id; renderPresets(); };
+        b.onclick=pick; b.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } };
+        grid.appendChild(b);
+      });
+      sec.appendChild(grid); box.appendChild(sec);
+    });
+    var cv=currentVoice(); $('chosen').textContent='الصوت المختار: '+c.flag+' '+cv.name;
+  }
+  function previewSample(){ if(!hasKey()){ msg('حط مفتاح Azure أولاً باش تسمع الأصوات.'); return; } stopAll(); playServer(SAMPLE); }
+  function renderTones(){
+    var box=$('tones'); box.innerHTML='';
+    TONES.forEach(function(t){
+      var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=t[1];
+      b.setAttribute('aria-pressed', String(state.tone===t[0]));
+      b.onclick=function(){ state.tone=t[0]; renderTones(); };
+      box.appendChild(b);
+    });
+  }
+  function renderMode(){
+    var on=hasKey();
+    $('serverPanel').hidden=!on; $('devicePanel').hidden=on;
+    $('modeStatus').innerHTML=(on?'أصوات AI مفعّلة':'بلا مفتاح · صوت الجهاز')+'<span class="dot'+(on?' on':'')+'"></span>';
+    if(!on) loadDeviceVoices();
+  }
+
+  // ---- key box ----
+  $('key').value = store('sd_key')||''; $('region').value = store('sd_region')||'westeurope';
+  if(!$('key').value) $('keyBox').open = true;
+  $('saveKey').onclick=function(){
+    var k=$('key').value.trim(), r=$('region').value.trim().toLowerCase();
+    if(!k||!r){ $('keyMsg').textContent='دخل المفتاح والـ Region.'; $('keyMsg').className='msg'; return; }
+    store('sd_key',k); store('sd_region',r); $('region').value=r;
+    $('keyMsg').textContent='تحفظ المفتاح. دابا تقدر تشغّل الأصوات المغربية.'; $('keyMsg').className='msg ok';
+    renderMode();
+  };
+  $('clearKey').onclick=function(){
+    store('sd_key',null); $('key').value=''; $('keyMsg').textContent='تمسح المفتاح.'; $('keyMsg').className='msg ok'; renderMode();
+  };
+
+  // ---- text box ----
+  $('text').addEventListener('input',function(){ $('count').textContent=this.value.length+' / 5000'; msg(''); });
+  $('sample').onclick=function(){ stopAll(); $('text').value=SAMPLE; $('count').textContent=SAMPLE.length+' / 5000'; msg(''); };
+  $('clear').onclick=function(){ stopAll(); $('text').value=''; $('count').textContent='0 / 5000'; msg(''); };
+  $('speed').oninput=function(){ state.speed=Number(this.value); $('speedVal').textContent=state.speed.toFixed(1)+'×'; };
+
+  // ---- SSML ----
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;'); }
+  function pct(n){ n=Math.round(n); return (n>=0?'+':'')+n+'%'; }
+  function clamp(n,a,b){ return Math.min(b,Math.max(a,n)); }
+  function buildSsml(text){
+    var p = currentVoice();
+    var voice = p.voice;
+    var t = TONES.filter(function(x){ return x[0]===state.tone; })[0];
+    var pitch = clamp(p.pitch+t[2], -50, 50);
+    var rate = clamp(p.rate+t[3]+Math.round((state.speed-1)*100), -50, 100);
+    var vol = clamp(p.vol, -50, 50);
+    var loc = voice.split('-').slice(0,2).join('-');
+    var body = esc(text).replace(/\r?\n{2,}/g,'<break time="650ms"/>').replace(/\r?\n/g,'<break time="350ms"/>');
+    return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+loc+'"><voice name="'+voice+'"><prosody pitch="'+pct(pitch)+'" rate="'+pct(rate)+'" volume="'+pct(vol)+'">'+body+'</prosody></voice></speak>';
+  }
+
+  // ---- playback ----
+  function setButtons(playing, paused, loading){
+    $('play').disabled = loading;
+    $('play').textContent = loading ? 'كنولّدو الصوت...' : (playing && !paused ? 'عاود من الأول' : 'شغّل');
+    $('pause').disabled = !playing; $('pause').textContent = paused ? 'استأنف' : 'إيقاف مؤقت';
+    $('stop').disabled = !(playing || loading);
+  }
+  function progress(n){ $('prog').style.width=n+'%'; $('prog').parentNode.setAttribute('aria-valuenow',String(n)); }
+  function stopAll(){
+    state.devId++; if(state.ctrl){ state.ctrl.abort(); state.ctrl=null; }
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    try{ player.pause(); player.currentTime=0; }catch(e){}
+    state.mode='idle'; setButtons(false,false,false); progress(0);
+  }
+
+  player.addEventListener('timeupdate',function(){ if(state.mode==='server' && player.duration) progress(Math.round(player.currentTime/player.duration*100)); });
+  player.addEventListener('ended',function(){ state.mode='idle'; setButtons(false,false,false); progress(100); });
+
+  async function playServer(text){
+    // unlock audio on iOS/Safari inside the click gesture
+    player.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+    player.play().catch(function(){});
+    var ctrl=new AbortController(); state.ctrl=ctrl; setButtons(false,false,true); progress(0);
+    try{
+      var res = await fetch('https://'+$('region').value.trim()+'.tts.speech.microsoft.com/cognitiveservices/v1',{
+        method:'POST', signal:ctrl.signal,
+        headers:{'Ocp-Apim-Subscription-Key':$('key').value.trim(),'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-96kbitrate-mono-mp3'},
+        body: buildSsml(text)
+      });
+      if(!res.ok){
+        setButtons(false,false,false);
+        msg(res.status===401||res.status===403 ? 'المفتاح أو الـ Region غالط. تأكد منهم.' : res.status===429 ? 'وصلتي للحد المجاني دابا. تسنّى شوية.' : 'وقع مشكل فتوليد الصوت (رمز '+res.status+').');
+        return;
+      }
+      var blob=await res.blob();
+      if(state.url) URL.revokeObjectURL(state.url);
+      state.url=URL.createObjectURL(blob);
+      player.src=state.url; player.hidden=false;
+      var dl=$('download'); dl.href=state.url; dl.hidden=false;
+      state.mode='server'; setButtons(true,false,false);
+      await player.play();
+    }catch(e){
+      if(e && e.name==='AbortError') return;
+      setButtons(false,false,false);
+      msg('ما قدرناش نوصلو لـ Azure. تأكد من الإنترنت وعاود المحاولة.');
+    }
+  }
+
+  // ---- device fallback ----
+  var devVoices=[];
+  function loadDeviceVoices(){
+    if(!('speechSynthesis' in window)){ $('deviceVoice').innerHTML='<option>المتصفح ما كيدعمش الصوت</option>'; return; }
+    var list=window.speechSynthesis.getVoices();
+    devVoices=list.slice().sort(function(a,b){
+      var s=function(v){ return /^ar-ma/i.test(v.lang)?0:/^ar/i.test(v.lang)?1:2; };
+      return s(a)-s(b) || a.name.localeCompare(b.name);
+    });
+    var sel=$('deviceVoice'); sel.innerHTML='';
+    if(!devVoices.length){ sel.innerHTML='<option value="">ما بان حتى صوت فهاد الجهاز</option>'; return; }
+    devVoices.forEach(function(v,i){ var o=document.createElement('option'); o.value=i; o.textContent=v.name+' — '+v.lang; sel.appendChild(o); });
+  }
+  if('speechSynthesis' in window) window.speechSynthesis.addEventListener('voiceschanged',function(){ if(!hasKey()) loadDeviceVoices(); });
+
+  function playDevice(text){
+    if(!('speechSynthesis' in window)){ msg('المتصفح ما كيدعمش الصوت.'); return; }
+    var v=devVoices[Number($('deviceVoice').value)];
+    if(!v){ msg('ما كاين حتى صوت فهاد الجهاز. حط مفتاح Azure باش تخدم الأصوات المغربية.'); return; }
+    var id=++state.devId;
+    var parts=text.split(/(?<=[.!?؟…\n])\s+/).map(function(s){return s.trim();}).filter(Boolean);
+    var chunks=[]; parts.forEach(function(p){ if(p.length<=180) chunks.push(p); else for(var i=0;i<p.length;i+=180) chunks.push(p.slice(i,i+180)); });
+    var t=TONES.filter(function(x){return x[0]===state.tone;})[0], i=0;
+    state.mode='device'; setButtons(true,false,false); progress(0);
+    function next(){
+      if(id!==state.devId) return;
+      if(i>=chunks.length){ state.mode='idle'; setButtons(false,false,false); progress(100); return; }
+      var u=new SpeechSynthesisUtterance(chunks[i]); u.voice=v; u.lang=v.lang||'ar-MA';
+      u.rate=clamp(state.speed*(1+t[3]/100),0.5,1.5); u.pitch=clamp(1+t[2]/100,0.5,1.6);
+      u.onend=function(){ i++; progress(Math.round(i/chunks.length*100)); next(); };
+      u.onerror=function(e){ if(id!==state.devId||e.error==='canceled'||e.error==='interrupted') return; state.mode='idle'; setButtons(false,false,false); msg('وقع مشكل فالصوت. جرّب صوت آخر.'); };
+      window.speechSynthesis.speak(u);
+    }
+    window.speechSynthesis.cancel(); next();
+  }
+
+  $('play').onclick=function(){
+    msg('');
+    var text=$('text').value.trim();
+    if(!text){ msg('كتب النص اللي بغيتي تسمع أولاً.'); return; }
+    stopAll();
+    if(hasKey()) playServer(text); else playDevice(text);
+  };
+  $('pause').onclick=function(){
+    var paused=$('pause').textContent==='استأنف';
+    if(state.mode==='server'){ if(paused){ player.play(); } else { player.pause(); } }
+    else if(state.mode==='device'){ if(paused) window.speechSynthesis.resume(); else window.speechSynthesis.pause(); }
+    setButtons(true,!paused,false);
+  };
+  $('stop').onclick=stopAll;
+
+  renderTabs(); renderPresets(); renderTones(); renderMode(); setButtons(false,false,false);
+})();
+</script>
+</body>
+</html>
